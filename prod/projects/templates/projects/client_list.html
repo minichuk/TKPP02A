@@ -1,0 +1,75 @@
+{% extends 'projects/base.html' %}
+
+{% block title %}Список клиентов{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-people"></i> Клиенты</h1>
+    <a href="{% url 'projects:client_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Добавить клиента
+    </a>
+</div>
+
+<!-- Поиск -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-8">
+                <input type="text" name="search" class="form-control" placeholder="Поиск по названию, ИНН или контактному лицу..." value="{{ search_query }}">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-secondary w-100">
+                    <i class="bi bi-search"></i> Найти
+                </button>
+            </div>
+            <div class="col-md-2">
+                <a href="{% url 'projects:client_list' %}" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-arrow-counterclockwise"></i> Сбросить
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Список клиентов -->
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Наименование</th>
+                <th>ИНН</th>
+                <th>Контактное лицо</th>
+                <th>Телефон</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for client in clients %}
+            <tr>
+                <td>{{ client.id }}</td>
+                <td>{{ client.name }}</td>
+                <td>{{ client.inn|default:"-" }}</td>
+                <td>{{ client.contact_person|default:"-" }}</td>
+                <td>{{ client.contact_phone|default:"-" }}</td>
+                <td>
+                    <a href="{% url 'projects:client_update' client.pk %}" class="btn btn-sm btn-outline-warning" title="Редактировать">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    <a href="{% url 'projects:client_delete' client.pk %}" class="btn btn-sm btn-outline-danger" title="Удалить">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center text-muted">Клиенты не найдены</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Пагинация -->
+{% include 'projects/_pagination.html' with page_obj=page_obj %}
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends 'projects/base.html' %}
+
+{% block title %}Список задач{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-list-check"></i> Задачи</h1>
+    <a href="{% url 'projects:task_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Создать задачу
+    </a>
+</div>
+
+<!-- Фильтры -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <select name="status" class="form-select">
+                    <option value="">Все статусы</option>
+                    {% for status in statuses %}
+                        <option value="{{ status.id }}" {% if current_status == status.id|stringformat:"s" %}selected{% endif %}>
+                            {{ status.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <select name="project" class="form-select">
+                    <option value="">Все проекты</option>
+                    {% for project in projects %}
+                        <option value="{{ project.id }}" {% if current_project == project.id|stringformat:"s" %}selected{% endif %}>
+                            {{ project.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-secondary w-100">
+                    <i class="bi bi-filter"></i> Применить
+                </button>
+            </div>
+            <div class="col-md-2">
+                <a href="{% url 'projects:task_list' %}" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-arrow-counterclockwise"></i> Сбросить
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Список задач -->
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Название</th>
+                <th>Проект</th>
+                <th>Статус</th>
+                <th>Исполнитель</th>
+                <th>План. окончание</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for task in tasks %}
+            <tr>
+                <td>{{ task.id }}</td>
+                <td>{{ task.title }}</td>
+                <td>{{ task.project.name|default:"-" }}</td>
+                <td>
+                    <span class="badge bg-{% if task.status.name == 'Выполнена' %}success{% elif task.status.name == 'В работе' %}primary{% elif task.status.name == 'На проверке' %}warning{% elif task.status.name == 'Отменена' %}danger{% else %}secondary{% endif %}">
+                        {{ task.status.name|default:"-" }}
+                    </span>
+                </td>
+                <td>{{ task.assigned_to.full_name|default:"-" }}</td>
+                <td>{{ task.planned_end_date|date:"d.m.Y"|default:"-" }}</td>
+                <td>
+                    <a href="{% url 'projects:task_update' task.pk %}" class="btn btn-sm btn-outline-warning" title="Редактировать">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    <a href="{% url 'projects:task_delete' task.pk %}" class="btn btn-sm btn-outline-danger" title="Удалить">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" class="text-center text-muted">Задачи не найдены</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Пагинация -->
+{% include 'projects/_pagination.html' with page_obj=page_obj %}
+{% endblock %}

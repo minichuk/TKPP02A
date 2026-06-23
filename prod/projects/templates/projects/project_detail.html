@@ -1,0 +1,158 @@
+{% extends 'projects/base.html' %}
+
+{% block title %}{{ project.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>{{ project.name }}</h1>
+    <div>
+        <a href="{% url 'projects:project_update' project.pk %}" class="btn btn-warning">
+            <i class="bi bi-pencil"></i> Редактировать
+        </a>
+        <a href="{% url 'projects:project_delete' project.pk %}" class="btn btn-danger">
+            <i class="bi bi-trash"></i> Удалить
+        </a>
+        <a href="{% url 'projects:project_list' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Назад
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Информация о проекте -->
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Информация о проекте</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-3">Клиент</dt>
+                    <dd class="col-sm-9">{{ project.client.name|default:"Не указан" }}</dd>
+
+                    <dt class="col-sm-3">Статус</dt>
+                    <dd class="col-sm-9">
+                        <span class="badge bg-{% if project.status.name == 'Завершен' or project.status.name == 'Закрыт' %}success{% elif project.status.name == 'Активный' %}primary{% elif project.status.name == 'Приостановлен' %}warning{% else %}secondary{% endif %}">
+                            {{ project.status.name|default:"Не указан" }}
+                        </span>
+                    </dd>
+
+                    <dt class="col-sm-3">Руководитель</dt>
+                    <dd class="col-sm-9">{{ project.manager.full_name|default:"Не назначен" }}</dd>
+
+                    <dt class="col-sm-3">Дата начала</dt>
+                    <dd class="col-sm-9">{{ project.start_date|date:"d.m.Y"|default:"-" }}</dd>
+
+                    <dt class="col-sm-3">Плановая дата окончания</dt>
+                    <dd class="col-sm-9">{{ project.planned_end_date|date:"d.m.Y"|default:"-" }}</dd>
+
+                    <dt class="col-sm-3">Фактическая дата окончания</dt>
+                    <dd class="col-sm-9">{{ project.actual_end_date|date:"d.m.Y"|default:"-" }}</dd>
+
+                    <dt class="col-sm-3">Описание</dt>
+                    <dd class="col-sm-9">{{ project.description|default:"Нет описания"|linebreaks }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <!-- Статистика -->
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Статистика</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Всего задач:</span>
+                    <strong>{{ tasks.count }}</strong>
+                </div>
+                <hr>
+                {% for status in statuses %}
+                <div class="d-flex justify-content-between">
+                    <span>{{ status.name }}:</span>
+                    <strong>{{ tasks_by_status|default:0 }}</strong>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Список задач -->
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0">Задачи по проекту</h5>
+        <a href="{% url 'projects:task_create' %}?project={{ project.id }}" class="btn btn-sm btn-primary">
+            <i class="bi bi-plus-circle"></i> Добавить задачу
+        </a>
+    </div>
+    <div class="card-body">
+        {% if tasks %}
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Статус</th>
+                        <th>Исполнитель</th>
+                        <th>План. окончание</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for task in tasks %}
+                    <tr>
+                        <td>{{ task.title }}</td>
+                        <td>
+                            <span class="badge bg-{% if task.status.name == 'Выполнена' %}success{% elif task.status.name == 'В работе' %}primary{% elif task.status.name == 'На проверке' %}warning{% elif task.status.name == 'Отменена' %}danger{% else %}secondary{% endif %}">
+                                {{ task.status.name|default:"-" }}
+                            </span>
+                        </td>
+                        <td>{{ task.assigned_to.full_name|default:"-" }}</td>
+                        <td>{{ task.planned_end_date|date:"d.m.Y"|default:"-" }}</td>
+                        <td>
+                            <a href="{% url 'projects:task_update' task.pk %}" class="btn btn-sm btn-outline-warning">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'projects:task_delete' task.pk %}" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center mb-0">Задачи по этому проекту отсутствуют</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Документы -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">Документы проекта</h5>
+    </div>
+    <div class="card-body">
+        {% if documents %}
+        <ul class="list-group">
+            {% for doc in documents %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <i class="bi bi-file-text"></i> {{ doc.name }}
+                    <small class="text-muted ms-2">(загружен: {{ doc.uploaded_at|date:"d.m.Y H:i" }})</small>
+                </div>
+                <a href="{{ doc.file_path }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                    <i class="bi bi-download"></i>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-muted text-center mb-0">Документы отсутствуют</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends 'projects/base.html' %}
+
+{% block title %}Список проектов{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-folder"></i> Проекты</h1>
+    <a href="{% url 'projects:project_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Создать проект
+    </a>
+</div>
+
+<!-- Фильтры -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control" placeholder="Поиск по названию..." value="{{ search_query }}">
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">Все статусы</option>
+                    {% for status in statuses %}
+                        <option value="{{ status.id }}" {% if current_status == status.id|stringformat:"s" %}selected{% endif %}>
+                            {{ status.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-secondary w-100">
+                    <i class="bi bi-filter"></i> Применить
+                </button>
+            </div>
+            <div class="col-md-2">
+                <a href="{% url 'projects:project_list' %}" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-arrow-counterclockwise"></i> Сбросить
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Список проектов -->
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Название</th>
+                <th>Клиент</th>
+                <th>Статус</th>
+                <th>Руководитель</th>
+                <th>Дата начала</th>
+                <th>План. окончание</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for project in projects %}
+            <tr>
+                <td>{{ project.id }}</td>
+                <td>
+                    <a href="{% url 'projects:project_detail' project.pk %}">{{ project.name }}</a>
+                </td>
+                <td>{{ project.client.name|default:"-" }}</td>
+                <td>
+                    <span class="badge bg-{% if project.status.name == 'Завершен' or project.status.name == 'Закрыт' %}success{% elif project.status.name == 'Активный' %}primary{% elif project.status.name == 'Приостановлен' %}warning{% else %}secondary{% endif %}">
+                        {{ project.status.name|default:"Нет статуса" }}
+                    </span>
+                </td>
+                <td>{{ project.manager.full_name|default:"-" }}</td>
+                <td>{{ project.start_date|date:"d.m.Y" }}</td>
+                <td>{{ project.planned_end_date|date:"d.m.Y" }}</td>
+                <td>
+                    <a href="{% url 'projects:project_detail' project.pk %}" class="btn btn-sm btn-outline-primary" title="Просмотр">
+                        <i class="bi bi-eye"></i>
+                    </a>
+                    <a href="{% url 'projects:project_update' project.pk %}" class="btn btn-sm btn-outline-warning" title="Редактировать">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    <a href="{% url 'projects:project_delete' project.pk %}" class="btn btn-sm btn-outline-danger" title="Удалить">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" class="text-center text-muted">Проекты не найдены</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Пагинация -->
+{% include 'projects/_pagination.html' with page_obj=page_obj %}
+{% endblock %}
